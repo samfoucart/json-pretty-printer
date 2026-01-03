@@ -1,3 +1,6 @@
+#ifndef SAM_PARSER_H
+#define SAM_PARSER_H
+
 enum sam_json_type {
 	SAM_JSON_ROOT_ARRAY,
 	SAM_JSON_ROOT_OBJECT
@@ -52,3 +55,4 @@ typedef struct sam_json_t {
 	union sam_json_root_union value;
 } sam_json_t;
 
+#endif

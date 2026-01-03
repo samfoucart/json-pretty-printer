@@ -1,3 +1,6 @@
+#ifndef SAM_LEXER_H
+#define SAM_LEXER_H
+
 enum sam_json_token_type {
 	SAM_JSON_LEFT_CURLY_BRACKET_TOKEN,
 	SAM_JSON_RIGHT_CURLY_BRACKET_TOKEN,
@@ -58,3 +61,5 @@ typedef struct sam_json_lexer {
 } sam_json_lexer_t;
 
 void tokenize_file(sam_json_lexer_t* lexer);
+
+#endif
