@@ -60,6 +60,9 @@ typedef struct sam_json_lexer {
 	int offset;	
 } sam_json_lexer_t;
 
-void tokenize_file(sam_json_lexer_t* lexer);
+void sam_json_tokenize_file(sam_json_lexer_t* lexer);
+
+sam_json_lexer_t sam_json_create_lexer(char* file_content, int file_content_size);
+void sam_json_destroy_lexer(sam_json_lexer_t* lexer);
 
 #endif
