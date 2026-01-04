@@ -36,7 +36,7 @@ typedef union sam_json_value_union {
 } sam_json_value_union_t;
 
 typedef struct sam_json_value {
-	enum sam_json_value_type value_type;
+enum sam_json_value_type value_type;
 	union sam_json_value_union value;
 } sam_json_value_t;
 
@@ -55,4 +55,7 @@ typedef struct sam_json_t {
 	union sam_json_root_union value;
 } sam_json_t;
 
+sam_json_t sam_json_parse(char* file_content, int file_content_size);
+
+void sam_json_pretty_print(sam_json_t json);
 #endif

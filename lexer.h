@@ -12,7 +12,8 @@ enum sam_json_token_type {
 	SAM_JSON_NUMBER_TOKEN,
 	SAM_JSON_TRUE_TOKEN,
 	SAM_JSON_FALSE_TOKEN,
-	SAM_JSON_NULL_TOKEN
+	SAM_JSON_NULL_TOKEN,
+	SAM_JSON_EOF_TOKEN
 };
 
 struct sam_json_single_char_token {
