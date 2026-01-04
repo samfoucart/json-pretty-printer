@@ -289,11 +289,11 @@ void handle_string_token(sam_json_lexer_t* lexer) {
 
 	lexer->tokens[lexer->tokens_size].token.string.length = end - start + 1;
 
-	char* value = malloc((end - start + 1 + 1) * sizeof(char));
-	for (int i = start; i <= end; ++i) {
+	char* value = malloc((end - start + 1) * sizeof(char));
+	for (int i = start; i < end; ++i) {
 		value[i - start] = lexer->file_content[i];
 	}
-	value[end - start + 1] = '\0';
+	value[end - start] = '\0';
 	lexer->tokens[lexer->tokens_size].token.string.value = value;
 
 	lexer->tokens_size = lexer->tokens_size + 1;
