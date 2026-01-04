@@ -20,9 +20,18 @@ sam_json_t parse(json_parser_t* parser);
 json_parser_t create_parser(sam_json_token_t* tokens, int tokens_size);
 sam_json_value_t sam_json_parse_json_object(json_parser_t* parser);
 sam_json_value_t sam_json_parse_json_array(json_parser_t* parser);
+sam_json_value_t sam_json_parse_json_string(json_parser_t* parser);
+sam_json_value_t sam_json_parse_json_number(json_parser_t* parser);
+sam_json_value_t sam_json_parse_json_true(json_parser_t* parser);
+sam_json_value_t sam_json_parse_json_false(json_parser_t* parser);
+sam_json_value_t sam_json_parse_json_null(json_parser_t* parser);
 void pretty_print_recursive(sam_json_t json, int depth);
 void pretty_print_object(sam_json_value_t json, int depth);
 void pretty_print_string(sam_json_value_t json);
+void pretty_print_number(sam_json_value_t json);
+void pretty_print_true();
+void pretty_print_false();
+void pretty_print_null();
 
 void sam_json_pretty_print(sam_json_t json) {
 	if (json.json_type == SAM_JSON_ROOT_OBJECT) {
@@ -45,6 +54,18 @@ void pretty_print(sam_json_value_t json, int depth) {
 			break;
 		case SAM_JSON_STRING:
 			pretty_print_string(json);
+			break;
+		case SAM_JSON_NUMBER:
+			pretty_print_number(json);
+			break;
+		case SAM_JSON_TRUE:
+			pretty_print_true(json);
+			break;
+		case SAM_JSON_FALSE:
+			pretty_print_false(json);
+			break;
+		case SAM_JSON_NULL:
+			pretty_print_null(json);
 			break;
 		default:
 			return;
@@ -87,6 +108,22 @@ void pretty_print_object(sam_json_value_t json, int depth) {
 
 void pretty_print_string(sam_json_value_t json) {
 	printf("\"%s\"", json.value.string);
+}
+
+void pretty_print_number(sam_json_value_t json) {
+	printf("\x1b[38;2;123,200,255m%f\x1b[0m", json.value.number);
+}
+
+void pretty_print_true() {
+	printf("\x1b[38;2;200,200,255mtrue\x1b[0m");
+}
+
+void pretty_print_false() {
+	printf("\x1b[38;2;200,200,1mfalse\x1b[0m");
+}
+
+void pretty_print_null() {
+	printf("\x1b[38;2;200,200,1mnull\x1b[0m");
 }
 
 sam_json_t sam_json_parse(char* content, int content_size) {
@@ -215,36 +252,64 @@ sam_json_value_t sam_json_parse_json_object(json_parser_t* parser) {
 		switch (value_token.token_type) {
 			case SAM_JSON_STRING_TOKEN:
 
-				int old_value_length = value_token.token.string.length;
-				char* old_value = value_token.token.string.value;
-
-				char* value_string = malloc((old_value_length + 1) * sizeof(char));
-				for (int i = 0; i < old_value_length; ++i) {
-					value_string[i] = old_value[i];
-				}
-				value_string[old_value_length] = '\0';
+				sam_json_value_t value_string = sam_json_parse_json_string(parser);
 
 				sam_json_dict_entry_t str_entry = {
 					.key = key,
-					.value = {
-						.value_type = SAM_JSON_STRING,
-						.value = {
-							.string = value_string
-						}
-					}
+					.value = value_string
 				};
 
 				entries[entries_size] = str_entry;
 				++entries_size;
-				p_consume(parser);
+				
 				break;
 			case SAM_JSON_NUMBER_TOKEN:
+				sam_json_value_t value_number = sam_json_parse_json_number(parser);
+
+				sam_json_dict_entry_t number_entry = {
+					.key = key,
+					.value = value_number
+				};
+
+				entries[entries_size] = number_entry;
+				++entries_size;
+				
 				break;
 			case SAM_JSON_TRUE_TOKEN:
+				sam_json_value_t value_true = sam_json_parse_json_true(parser);
+
+				sam_json_dict_entry_t true_entry = {
+					.key = key,
+					.value = value_true
+				};
+
+				entries[entries_size] = true_entry;
+				++entries_size;
+				
 				break;
 			case SAM_JSON_FALSE_TOKEN:
+				sam_json_value_t value_false = sam_json_parse_json_false(parser);
+
+				sam_json_dict_entry_t false_entry = {
+					.key = key,
+					.value = value_false
+				};
+
+				entries[entries_size] = false_entry;
+				++entries_size;
+				
 				break;
 			case SAM_JSON_NULL_TOKEN:
+				sam_json_value_t value_null = sam_json_parse_json_null(parser);
+
+				sam_json_dict_entry_t null_entry = {
+					.key = key,
+					.value = value_null
+				};
+
+				entries[entries_size] = null_entry;
+				++entries_size;
+				
 				break;
 			case SAM_JSON_LEFT_CURLY_BRACKET_TOKEN:
 				sam_json_value_t value = sam_json_parse_json_object(parser);
@@ -303,6 +368,85 @@ sam_json_value_t sam_json_parse_json_object(json_parser_t* parser) {
 				.num_entries = entries_size,
 				.entries = entries
 			}
+		}
+	};
+
+	return result;
+}
+
+// sam_json_value_t sam_json_parse_json_array(json_parser_t* parser) {
+// }
+
+sam_json_value_t sam_json_parse_json_string(json_parser_t* parser) {
+	sam_json_token_t value_token = p_consume(parser);
+
+	int old_value_length = value_token.token.string.length;
+	char* old_value = value_token.token.string.value;
+
+	char* value_string = malloc((old_value_length + 1) * sizeof(char));
+	for (int i = 0; i < old_value_length; ++i) {
+		value_string[i] = old_value[i];
+	}
+	value_string[old_value_length] = '\0';
+
+	sam_json_value_t result = {
+		.value_type = SAM_JSON_STRING,
+		.value = {
+			.string = value_string
+		}
+	};
+
+	return result;
+}
+
+sam_json_value_t sam_json_parse_json_number(json_parser_t* parser) {
+	sam_json_token_t value_token = p_consume(parser);
+
+	double number_value = value_token.token.number.value;
+
+	sam_json_value_t result = {
+		.value_type = SAM_JSON_NUMBER,
+		.value = {
+			.number = number_value
+		}
+	};
+
+	return result;
+}
+
+sam_json_value_t sam_json_parse_json_true(json_parser_t* parser) {
+	p_consume(parser);
+
+	sam_json_value_t result = {
+		.value_type = SAM_JSON_TRUE,
+		.value = {
+			.empty_state = '\0' 
+		}
+	};
+
+	return result;
+}
+
+sam_json_value_t sam_json_parse_json_false(json_parser_t* parser) {
+	p_consume(parser);
+
+	sam_json_value_t result = {
+		.value_type = SAM_JSON_FALSE,
+		.value = {
+			.empty_state = '\0' 
+		}
+	};
+
+	return result;
+}
+
+sam_json_value_t sam_json_parse_json_null(json_parser_t* parser) {
+	p_consume(parser);
+
+	sam_json_value_t result = {
+		.value_type = SAM_JSON_NULL,
+		.value = {
+			.empty_state = '\0' 
 		}
 	};
 
