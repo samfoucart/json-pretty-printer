@@ -23,7 +23,7 @@ typedef struct sam_json_object {
 
 typedef struct sam_json_array {
 	int num_values;
-	struct sam_json_value_t* values;
+	struct sam_json_value* values;
 } sam_json_array_t;
 
 typedef union sam_json_value_union {
@@ -36,7 +36,7 @@ typedef union sam_json_value_union {
 } sam_json_value_union_t;
 
 typedef struct sam_json_value {
-enum sam_json_value_type value_type;
+	enum sam_json_value_type value_type;
 	union sam_json_value_union value;
 } sam_json_value_t;
 
